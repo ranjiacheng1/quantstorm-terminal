@@ -1,0 +1,25 @@
+{
+  "name": "quantpulse-terminal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QuantPulse - Vibe Coding 前后端分离暗黑金融股票行情终端 (React + Express)",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:backend": "node backend/src/server.js",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "build": "npm --workspace=frontend run build",
+    "start": "node backend/src/server.js",
+    "verify": "node scripts/verify-e2e.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
