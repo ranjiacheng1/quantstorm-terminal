@@ -459,6 +459,7 @@ function getTrendingStocks() {
       change: data.quote.change,
       changePercent: data.quote.changePercent,
       sector: data.sector,
+      sparkline: data.klines.slice(-12).map((k) => k.close),
     };
   });
 }

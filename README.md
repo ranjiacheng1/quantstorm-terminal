@@ -12,7 +12,8 @@
 2. **暗黑量化金融终端 UI**：
    - 黑曜石毛玻璃视觉体系 + 等宽对齐金融数字（`tabular-nums`）。
    - 原生零依赖 **交互式 SVG 30日蜡烛图（K线 + MA5/MA10/MA20 均线 + 成交量副图 + 十字准星悬停明细）**。
-   - **五档买卖盘口（Order Book）** 深度条、**RSI-14 / MACD 量化因子雷达**、**红涨绿跌 / 绿涨红跌** 一键切换、**3秒实时盘口轮询**。
+   - **五档买卖盘口（Order Book）** 深度条、**RSI-14 / MACD 量化因子雷达**、**红涨绿跌 / 绿涨红跌** 一键切换、**3秒模拟盘口轮询**。
+   - 所有行情均为 Mock 仿真数据，不接入真实证券行情源；页面顶部标有“模拟行情”。
 3. **云原生一键部署适配**：
    - 内置 [`vercel.json`](./vercel.json) 与 [`api/index.js`](./api/index.js) Serverless 适配层，同一代码仓即可完成前端静态产物 + 后端 API 无缝托管。
    - 内置 [`render.yaml`](./render.yaml)，同样支持 Render 或 Docker/云主机单实例全栈运行。
@@ -45,7 +46,7 @@ stock/
 │   └── report.tex               # 1页纸学术论文范式 LaTeX 源码 (引言/方法/实验/结论)
 ├── scripts/
 │   ├── dev.js                   # 前后端并行一键启动脚本
-│   └── verify-e2e.js            # 端到端契约测试与100次并发延迟基准测试
+│   └── verify-e2e.js            # 后端API契约测试与100次并发测试（不含浏览器交互）
 ├── vercel.json                  # Vercel 全栈一键部署配置
 ├── render.yaml                  # Render 免费云平台一键部署配置
 └── package.json                 # Monorepo 工作区根配置
@@ -67,7 +68,8 @@ npm run dev
 
 启动后在浏览器访问：**http://localhost:5173**
 - 后端健康检查：`http://localhost:3001/api/health`
-- 端到端自动化验证：`npm run verify`
+- 后端 API 契约和 100 次并发验证：`npm run verify`（不包含浏览器输入、渲染或视觉验收）。
+- `npm run dev` 固定使用后端 3001、前端 5173；任一端口被占用会明确报错退出，不会自动更换地址或终止已有服务。子服务异常退出时会停止本次联调的另一服务。
 
 ---
 

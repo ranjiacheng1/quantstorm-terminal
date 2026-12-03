@@ -1,9 +1,28 @@
 /**
- * QuantPulse 端到端接口验证与性能基准测试脚本
+ * QuantPulse 后端 API 契约验证与并发性能测试（不包含浏览器交互）
  * 验证：健康检查、热门列表、美股/A股/港股/自定义股票查询、非法输入拦截及100次并发延迟统计
  */
 const http = require('http');
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
 const app = require('../backend/src/app');
+
+function assertStockResponse(res) {
+  assert.equal(res.status, 200);
+  assert.equal(res.body.ok, true);
+  const d = res.body.data;
+  assert.ok(d && typeof d.symbol === 'string' && d.symbol.length > 0);
+  assert.ok(Number.isFinite(d.quote?.price) && d.quote.price > 0);
+  assert.ok(Array.isArray(d.klines));
+  assert.equal(d.klines.length, 30);
+  for (const bar of d.klines) {
+    for (const key of ['open', 'high', 'low', 'close', 'volume']) assert.ok(Number.isFinite(bar[key]), key);
+    assert.ok(bar.high >= Math.max(bar.open, bar.close));
+    assert.ok(bar.low <= Math.min(bar.open, bar.close));
+  }
+  assert.equal(d.OrderBook?.asks?.length, 5);
+  assert.equal(d.OrderBook?.bids?.length, 5);
+}
 
 function requestJson(port, path) {
   return new Promise((resolve, reject) => {
@@ -21,12 +40,14 @@ function requestJson(port, path) {
           }
         });
       })
+      .setTimeout(10000, function () { this.destroy(new Error('API request timed out')); })
       .on('error', reject);
   });
 }
 
 async function main() {
   const server = app.listen(0);
+  await once(server, 'listening');
   const { port } = server.address();
   console.log(`[Verify] Test server started on http://127.0.0.1:${port}`);
 
@@ -46,8 +67,13 @@ async function main() {
     const testSymbols = ['NVDA', 'AAPL', '600519', '300750', '00700', 'BABA'];
     for (const sym of testSymbols) {
       const res = await requestJson(port, `/api/stock/${sym}`);
-      if (res.status !== 200 || !res.body.ok || res.body.body?.klines?.length === 0) {
-        throw new Error(`Stock query failed for ${sym}`);
+      assertStockResponse(res);
+      if (sym === 'NVDA') {
+        for (const klines of [[], undefined]) {
+          const malformed = { ...res, body: { ...res.body, data: { ...res.body.data, klines } } };
+          assert.throws(() => assertStockResponse(malformed));
+        }
+        console.log('[PASS] Contract rejects empty or missing K-line data');
       }
       const d = res.body.data;
       console.log(
@@ -61,13 +87,14 @@ async function main() {
     }
     console.log(`[PASS] GET /api/stock/INVALID$$$ -> 400 Bad Request gracefully handled`);
 
-    // 100 次基准性能采样
-    const latencies = [];
-    for (let i = 0; i < 100; i++) {
+    // 同时发起 100 个请求；每个响应都必须满足契约。
+    const responses = await Promise.all(Array.from({ length: 100 }, async (_, i) => {
       const sym = testSymbols[i % testSymbols.length];
       const r = await requestJson(port, `/api/stock/${sym}`);
-      latencies.push(r.rttMs);
-    }
+      assertStockResponse(r);
+      return r;
+    }));
+    const latencies = responses.map(r => r.rttMs);
     latencies.sort((a, b) => a - b);
     const mean = latencies.reduce((a, b) => a + b, 0) / latencies.length;
     const p50 = latencies[Math.floor(latencies.length * 0.5)];
@@ -77,7 +104,7 @@ async function main() {
     console.log(
       `[BENCHMARK 100 reqs] Mean=${mean.toFixed(2)}ms | P50=${p50.toFixed(2)}ms | P95=${p95.toFixed(2)}ms | P99=${p99.toFixed(2)}ms`
     );
-    console.log('[SUCCESS] All front-end <-> back-end API contract checks passed with 0 errors!');
+    console.log('[SUCCESS] Backend API contracts and 100 concurrent requests passed (browser UI not tested).');
   } finally {
     server.close();
   }
