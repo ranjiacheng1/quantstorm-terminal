@@ -11,3 +11,7 @@ report/*.aux
 report/*.log
 report/*.out
 report/*.synctex.gz
+backend/data/*.db
+backend/data/*.db-*
+backend/data/*fallback.json
+backend/data/sample_raw_snapshot.json

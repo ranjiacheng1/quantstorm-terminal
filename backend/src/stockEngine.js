@@ -3,6 +3,8 @@
  * 支持主流美股/A股/港股高精度预设标的 + 任意股票代码的确定性仿真生成
  */
 
+const { fetchLiveStockQuote } = require('./liveMarketService');
+
 const PRESET_STOCKS = {
   NVDA: {
     symbol: 'NVDA',
@@ -289,7 +291,7 @@ function calcRSI(closes, period = 14) {
 /**
  * 核心查询函数：生成完整股票行情、30日K线、盘口五档与量化指标
  */
-function getStockQuote(rawInput) {
+function getSimulatedStockQuote(rawInput) {
   const normalized = normalizeInputSymbol(rawInput);
   if (!normalized) {
     return {
@@ -436,6 +438,7 @@ function getStockQuote(rawInput) {
     },
     klines,
     meta: {
+      isLive: false,
       source: PRESET_STOCKS[key] ? 'QuantPulse Hybrid Engine (Preset Calibrated)' : 'QuantPulse Deterministic Sim Engine',
       timestamp: new Date().toISOString(),
     },
@@ -443,25 +446,62 @@ function getStockQuote(rawInput) {
 }
 
 /**
- * 获取顶部跑马灯与热门自选股快照
+ * 优先获取全市场真实行情（支持任意A股/港股/美股代码或中文简称），断网时无缝回退仿真引擎
  */
-function getTrendingStocks() {
-  return Object.keys(PRESET_STOCKS).map((key) => {
-    const data = getStockQuote(key);
+async function getStockQuote(rawInput) {
+  const cleaned = String(rawInput || '').trim();
+  if (!cleaned || !/^[A-Za-z0-9.\u4e00-\u9fa5_-]{1,16}$/.test(cleaned)) {
     return {
-      key,
-      symbol: data.symbol,
-      name: data.name,
-      cnName: data.cnName,
-      market: data.market,
-      currencySymbol: data.currencySymbol,
-      price: data.quote.price,
-      change: data.quote.change,
-      changePercent: data.quote.changePercent,
-      sector: data.sector,
-      sparkline: data.klines.slice(-12).map((k) => k.close),
+      error: 'INVALID_SYMBOL',
+      message: '请输入有效的股票代码或简称（如 000725、600519、NVDA、00700、京东方A）',
     };
-  });
+  }
+
+  try {
+    const liveData = await fetchLiveStockQuote(cleaned);
+    if (liveData) {
+      // 若预设表里有更丰富的英文名与板块描述，保留补充
+      const preset = PRESET_STOCKS[liveData.queryKey] || PRESET_STOCKS[cleaned.toUpperCase()];
+      if (preset) {
+        liveData.name = preset.name;
+        liveData.sector = preset.sector;
+      }
+      return liveData;
+    }
+  } catch {
+    // 网络受限时平滑降级到本地确定性引擎
+  }
+
+  return getSimulatedStockQuote(cleaned);
+}
+
+let trendingCache = { ts: 0, data: null };
+const TRENDING_CACHE_TTL_MS = 5000;
+
+/**
+ * 获取热门自选股实时快照（并发拉取真实行情，带 5 秒缓存避免高频轮询拥塞）
+ */
+async function getTrendingStocks() {
+  if (trendingCache.data && Date.now() - trendingCache.ts < TRENDING_CACHE_TTL_MS) {
+    return trendingCache.data;
+  }
+  const keys = Object.keys(PRESET_STOCKS);
+  const results = await Promise.all(keys.map((key) => getStockQuote(key)));
+  const items = results.map((data, idx) => ({
+    key: keys[idx],
+    symbol: data.symbol,
+    name: data.name,
+    cnName: data.cnName,
+    market: data.market,
+    currencySymbol: data.currencySymbol,
+    price: data.quote.price,
+    change: data.quote.change,
+    changePercent: data.quote.changePercent,
+    sector: data.sector,
+    sparkline: data.klines.slice(-12).map((k) => k.close),
+  }));
+  trendingCache = { ts: Date.now(), data: items };
+  return items;
 }
 
 module.exports = {

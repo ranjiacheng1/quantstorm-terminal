@@ -85,3 +85,28 @@ npm run dev
 ### 方案 B：Render 一键部署
 1. 登录 [Render Dashboard](https://dashboard.render.com/) → **New Blueprint Instance** → 关联本 GitHub 仓库。
 2. Render 将自动读取根目录 `render.yaml` 完成构建与上线。
+
+
+---
+
+## 五、Phase 2：A 股真实场外信息源接入、清洗与去重流水线
+
+系统已内置完整的 **「多源真实抓取 → 正则/HTML 去噪清洗 → SHA-256 幂等去重 → SQLite 结构化存储 → 前端原始/清洗双栏对比展示」** 闭环：
+
+1. **三路免密钥真实 A 股场外数据源（多源信息聚合）**：
+   - `eastmoney_news`：东方财富个股/关键词财经新闻（支持 6 位代码与任意中文简称/行业关键词）
+   - `cn_announcement`：A 股上市公司法定监管公告（董事会决议、利润分配、定期报告等）
+   - `broker_report`：券商研究所评级研报摘要（评级、研究员、年度 EPS/PE 预测）
+2. **双层清洗与 SQLite 幂等去重**：
+   - `backend/src/intel/cleaner.js`：剥离 HTML 标签与实体、剔除来源/免责声明套话、折叠全角与连续空白、统一 `YYYY-MM-DD HH:mm` 时间与 6 位股票代码。
+   - `backend/src/intel/db.js`：基于 Node 原生 `node:sqlite` 持久化存储至 `backend/data/stock_intel.db`（删除 `.db` 后重启自动重建表；低版本 Node 自动平滑回退），通过 `content_hash UNIQUE` + `INSERT OR IGNORE` 天然保证连续重复抓取 `inserted = 0`。
+3. **定时自动轮询 + 相关性热度排序**：
+   - `backend/src/intel/service.js`：后端默认开启每 5 分钟自动抓取自选池任务，并计算 `0~99` 综合相关热度分（支持 `?sort=time` 与 `?sort=hot`）。
+4. **命令行独立验收命令**：
+   ```bash
+   npm run intel:cli -- 600519
+   ```
+5. **RESTful 接口契约**：
+   - `POST /api/intel/fetch`（Body: `{ "query": "600519" }`）
+   - `GET /api/intel?query=600519&source=all&sort=time`
+   - `POST /api/intel/scheduler/toggle`

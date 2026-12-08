@@ -897,3 +897,369 @@ body {
   flex-wrap: wrap;
   gap: 10px;
 }
+
+
+/* ==================== Phase 2：A股真实场外情报流 · OFF-MARKET INTEL ==================== */
+.ms-intel-section {
+  margin-top: 22px;
+}
+
+.intel-header-bar {
+  background: linear-gradient(90deg, rgba(230, 0, 18, 0.08) 0%, rgba(18, 18, 21, 0) 55%);
+}
+
+.tag-live {
+  border-color: rgba(230, 0, 18, 0.45);
+  color: #fca5a5;
+  background: rgba(230, 0, 18, 0.14);
+}
+
+.intel-sched-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.db-counter {
+  color: var(--ms-text-3);
+}
+
+.intel-query-deck {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ms-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #0d0d10;
+}
+
+.intel-search-form {
+  display: flex;
+  align-items: center;
+  background: #070709;
+  border: 1px solid var(--ms-border-strong);
+  border-radius: 3px;
+  padding: 3px;
+}
+
+.intel-search-form:focus-within {
+  border-color: var(--ms-red-bright);
+}
+
+.intel-search-form input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 13px;
+  padding: 7px 12px;
+}
+
+.intel-search-form input::placeholder {
+  color: var(--ms-text-3);
+}
+
+.intel-quick-targets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-lbl {
+  font-size: 12px;
+  color: var(--ms-text-3);
+}
+
+.intel-pill {
+  background: var(--ms-surface-2);
+  border: 1px solid var(--ms-border);
+  color: var(--ms-text-2);
+  padding: 3px 10px;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.intel-pill:hover,
+.intel-pill.active {
+  border-color: var(--ms-red-bright);
+  color: #fff;
+  background: rgba(230, 0, 18, 0.16);
+}
+
+/* 幂等去重与抓取统计反馈条 */
+.intel-stats-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 9px 16px;
+  background: rgba(16, 185, 129, 0.08);
+  border-bottom: 1px solid var(--ms-border);
+  font-size: 11.5px;
+  color: #d4d4d8;
+}
+
+.stat-highlight {
+  color: #34d399;
+  font-weight: 700;
+}
+
+.stat-ins strong {
+  color: #34d399;
+}
+
+.stat-skip strong {
+  color: #fbbf24;
+}
+
+.intel-err {
+  padding: 10px 16px;
+  background: rgba(230, 0, 18, 0.14);
+  border-bottom: 1px solid rgba(230, 0, 18, 0.35);
+  color: #fca5a5;
+  font-size: 12px;
+}
+
+/* 多源过滤、排序与原始/清洗视图工具栏 */
+.intel-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--ms-border);
+  background: var(--ms-surface);
+}
+
+.intel-right-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 情报流列表卡片 */
+.intel-feed-list {
+  max-height: 680px;
+  overflow-y: auto;
+  divide-y: 1px solid var(--ms-border);
+}
+
+.intel-empty {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--ms-text-3);
+  font-size: 12.5px;
+}
+
+.intel-card {
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--ms-border);
+  transition: background 0.14s ease;
+}
+
+.intel-card:hover {
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.intel-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.intel-meta-left,
+.intel-meta-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.src-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 2px;
+}
+
+.src-news {
+  background: rgba(230, 0, 18, 0.16);
+  color: #fca5a5;
+  border: 1px solid rgba(230, 0, 18, 0.35);
+}
+
+.src-ann {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+}
+
+.src-rep {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.intel-code {
+  font-size: 11.5px;
+  color: #fff;
+  font-weight: 700;
+}
+
+.intel-time {
+  font-size: 11.5px;
+  color: var(--ms-text-3);
+}
+
+.intel-hot {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fb923c;
+}
+
+.clean-metric {
+  font-size: 10.5px;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  padding: 1px 7px;
+  border-radius: 2px;
+}
+
+.hash-tag {
+  font-size: 10px;
+  color: var(--ms-text-3);
+}
+
+.intel-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 9px;
+}
+
+.intel-title a {
+  color: #f4f4f5;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.intel-title a:hover {
+  color: var(--ms-red-bright);
+}
+
+.ext-arrow {
+  font-size: 12px;
+  margin-left: 5px;
+  color: var(--ms-text-3);
+}
+
+.intel-clean-text {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #d4d4d8;
+  white-space: pre-line;
+}
+
+.intel-raw-text {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #a1a1aa;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: #08080a;
+  padding: 9px 11px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* 原始未清洗 vs 清洗后 双栏对比视图 */
+.intel-diff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+@media (max-width: 900px) {
+  .intel-diff-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.diff-pane {
+  border-radius: 3px;
+  padding: 10px 12px;
+}
+
+.diff-raw {
+  background: rgba(230, 0, 18, 0.04);
+  border: 1px solid rgba(230, 0, 18, 0.22);
+}
+
+.diff-raw .intel-raw-text {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.diff-clean {
+  background: rgba(16, 185, 129, 0.05);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.diff-pane-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.diff-raw .diff-pane-head {
+  color: #fca5a5;
+}
+
+.diff-clean .diff-pane-head {
+  color: #6ee7b7;
+}
+
+.intel-footer-note {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #0c0c0f;
+  font-size: 11px;
+  color: var(--ms-text-3);
+}
+
+.intel-warn {
+  padding: 9px 16px;
+  background: rgba(245, 158, 11, 0.12);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+  font-size: 11.5px;
+}
+
+.meta-kind-tag {
+  font-size: 10.5px;
+  color: #93c5fd;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  padding: 1px 7px;
+  border-radius: 2px;
+}

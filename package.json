@@ -13,7 +13,8 @@
     "dev:frontend": "npm --workspace=frontend run dev",
     "build": "npm --workspace=frontend run build",
     "start": "node backend/src/server.js",
-    "verify": "node scripts/verify-e2e.js"
+    "verify": "node scripts/verify-e2e.js",
+    "intel:cli": "node backend/src/intel/cli.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

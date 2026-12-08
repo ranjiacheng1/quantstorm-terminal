@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import PriceChart from './components/PriceChart.jsx';
+import OffMarketIntelPanel from './components/OffMarketIntelPanel.jsx';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '';
 
@@ -222,6 +223,7 @@ export default function App() {
 
           <nav className="ms-links">
             <a href="#monitor" className="active">行情监视器</a>
+            <a href="#intel">A股场外情报</a>
             <a href="#specs">器材级规格</a>
             <a href="#library">自选标的库</a>
           </nav>
@@ -266,7 +268,9 @@ export default function App() {
         <div className="ms-hero-inner">
           <div className="ms-hero-left">
             <div className="ms-spec-badges mono">
-              <span className="badge-red">模拟行情 · MOCK DATA</span>
+              <span className="badge-red">
+                {stockData?.meta?.isLive ? '实时行情 · LIVE MARKET' : '模拟行情 · MOCK FALLBACK'}
+              </span>
               <span>{stockData?.market || 'NASDAQ'}</span>
               <span>{stockData?.currency || 'USD'}</span>
               <span>OHLCV · 30D</span>
@@ -307,7 +311,7 @@ export default function App() {
                 type="text"
                 value={inputCode}
                 onChange={(e) => setInputCode(e.target.value)}
-                placeholder="输入任意股票代码（如 NVDA、AAPL、600519、300750、00700、BABA）..."
+                placeholder="输入任意股票代码或中文简称（如 000725、京东方A、600519、NVDA、00700）..."
                 aria-label="股票代码输入框"
               />
               <button type="submit" className="ms-btn-red" disabled={loading}>
@@ -540,6 +544,9 @@ export default function App() {
               )}
             </aside>
           </section>
+
+          {/* ==================== 3.5 Phase 2：A股真实场外信息源聚合、清洗与原始对比面板 ==================== */}
+          <OffMarketIntelPanel activeStockSymbol={stockData.symbol} />
 
           {/* ==================== 4. 器材规格表风格核心财务参数 ==================== */}
           <section id="specs" className="ms-panel ms-specs-panel">
